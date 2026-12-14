@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d0d12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Нажми на меня</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: #0d0d12;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    overscroll-behavior: none;
+  }
+
+  .screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .6s ease, visibility .6s ease;
+    z-index: 1;
+  }
+
+  .screen.active {
+    opacity: 1;
+    visibility: visible;
+    z-index: 2;
+  }
+
+  .start-btn {
+    width: min(72vw, 300px);
+    height: min(72vw, 300px);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    color: #fff;
+    font-family: inherit;
+    font-size: clamp(1.05rem, 5.2vw, 1.6rem);
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: .02em;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+    background: radial-gradient(circle at 32% 28%, #ff5a5a 0%, #e00000 45%, #8f0000 100%);
+    box-shadow:
+      0 18px 40px rgba(255, 0, 0, .35),
+      inset 0 -8px 18px rgba(0, 0, 0, .35),
+      inset 0 8px 18px rgba(255, 255, 255, .22);
+    animation: pulse 2.2s ease-out infinite;
+    transition: transform .12s ease;
+    touch-action: manipulation;
+  }
+
+  .start-btn:active {
+    transform: scale(.94);
+    animation: none;
+    box-shadow:
+      0 6px 18px rgba(255, 0, 0, .45),
+      inset 0 -4px 12px rgba(0, 0, 0, .4),
+      inset 0 4px 12px rgba(255, 255, 255, .15);
+  }
+
+  @keyframes pulse {
+    0%   { box-shadow: 0 18px 40px rgba(255,0,0,.35), 0 0 0 0 rgba(255, 45, 45, .55), inset 0 -8px 18px rgba(0,0,0,.35), inset 0 8px 18px rgba(255,255,255,.22); }
+    70%  { box-shadow: 0 18px 40px rgba(255,0,0,.35), 0 0 0 30px rgba(255, 45, 45, 0), inset 0 -8px 18px rgba(0,0,0,.35), inset 0 8px 18px rgba(255,255,255,.22); }
+    100% { box-shadow: 0 18px 40px rgba(255,0,0,.35), 0 0 0 0 rgba(255, 45, 45, 0), inset 0 -8px 18px rgba(0,0,0,.35), inset 0 8px 18px rgba(255,255,255,.22); }
+  }
+
+  .spinner {
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    border: 6px solid rgba(255, 255, 255, .12);
+    border-top-color: #ff2d2d;
+    border-right-color: #ff2d2d;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .timer {
+    margin-top: 32px;
+    font-size: clamp(2.4rem, 12vw, 3.4rem);
+    font-weight: 300;
+    letter-spacing: .06em;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+
+  .loading-label {
+    margin-top: 10px;
+    font-size: .95rem;
+    color: rgba(255, 255, 255, .55);
+    letter-spacing: .04em;
+  }
+
+  .progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background: rgba(255, 255, 255, .08);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #ff2d2d, #ff7a7a);
+    transform: scaleX(0);
+    transform-origin: left center;
+    will-change: transform;
+  }
+
+  #screenFinal {
+    padding: 0;
+  }
+
+  .bg {
+    position: fixed;
+    inset: 0;
+    background-color: #0d0d12;
+    background-image: url("9.jpg");
+    background-size: contain;
+    background-position: center center;
+    background-repeat: no-repeat;
+  }
+
+  .bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, .45) 100%);
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .start-btn, .spinner { animation: none; }
+    .screen { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+  <section class="screen active" id="screenStart">
+    <button class="start-btn" id="startBtn" type="button">
+      Нажми<br>на меня
+    </button>
+  </section>
+
+  <section class="screen" id="screenLoading">
+    <div class="spinner"></div>
+    <div class="timer" id="timer">03:00</div>
+    <div class="loading-label">Пожалуйста, подождите…</div>
+    <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+  </section>
+
+  <section class="screen" id="screenFinal">
+    <div class="bg"></div>
+  </section>
+
+<script>
+(function () {
+  "use strict";
+
+  var DURATION = 3 * 60 * 1000;
+
+  var screens = {
+    start:   document.getElementById("screenStart"),
+    loading: document.getElementById("screenLoading"),
+    final:   document.getElementById("screenFinal")
+  };
+
+  var startBtn     = document.getElementById("startBtn");
+  var timerEl      = document.getElementById("timer");
+  var progressFill = document.getElementById("progressFill");
+
+  var startTime = 0;
+  var rafId = null;
+
+  function show(name) {
+    for (var key in screens) {
+      if (screens.hasOwnProperty(key)) {
+        screens[key].classList.toggle("active", key === name);
+      }
+    }
+  }
+
+  function formatTime(ms) {
+    var total = Math.ceil(ms / 1000);
+    var m = Math.floor(total / 60);
+    var s = total % 60;
+    return (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+  }
+
+  function tick(now) {
+    var remain = Math.max(0, DURATION - (now - startTime));
+
+    timerEl.textContent = formatTime(remain);
+    progressFill.style.transform = "scaleX(" + (1 - remain / DURATION) + ")";
+
+    if (remain <= 0) {
+      rafId = null;
+      show("final");
+      return;
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  startBtn.addEventListener("click", function () {
+    if (startBtn.disabled) return;
+    startBtn.disabled = true;
+
+    if (navigator.vibrate) {
+      try { navigator.vibrate(30); } catch (e) {}
+    }
+
+    show("loading");
+    startTime = performance.now();
+
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(tick);
+  });
+
+  window.addEventListener("pagehide", function () {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  });
+})();
+</script>
+</body>
+</html>
